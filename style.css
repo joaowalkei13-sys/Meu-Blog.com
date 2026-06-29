@@ -1,0 +1,289 @@
+/* ==========================================
+   VARIÁVEIS DE CORES & TOKENS (Tema One Dark Pro)
+   ========================================== */
+   :root {
+    --bg-main: #1e1e24;
+    --bg-sidebar: #141416;
+    --bg-activity: #0f0f11;
+    --bg-tabs: #18181c;
+    --accent: #61afef;
+    --text-main: #abb2bf;
+    --text-muted: #5c6370;
+    
+    /* Code Syntax Highlighting */
+    --syntax-comment: #7f848e;
+    --syntax-string: #98c379;
+    --syntax-keyword: #c678dd;
+    --syntax-title: #e5c07b;
+    --syntax-number: #d19a66;
+    --syntax-key: #e06c75;
+    
+    --font-code: 'Consolas', 'Fira Code', 'Courier New', monospace;
+    --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ==========================================
+   LAYOUT E ESTRUTURA GLOBAL
+   ========================================== */
+.app-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Barra de Atividades (Extremo Esquerda) */
+.activity-bar {
+    width: 55px;
+    background-color: var(--bg-activity);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 15px;
+    gap: 25px;
+    border-right: 1px solid #282c34;
+}
+
+.activity-icon {
+    font-size: 1.4rem;
+    cursor: pointer;
+    opacity: 0.4;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    padding: 10px 0;
+    width: 100%;
+    text-align: center;
+}
+
+.activity-icon:hover, .activity-icon.active {
+    opacity: 1;
+}
+
+.activity-icon.active {
+    border-left: 3px solid var(--accent);
+    opacity: 1;
+}
+
+/* Sidebar (Explorador de Ficheiros) */
+.sidebar {
+    width: 260px;
+    background-color: var(--bg-sidebar);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #21252b;
+    user-select: none;
+}
+
+.sidebar-title {
+    padding: 14px 20px 8px 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.folder-header {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #d7dae0;
+}
+
+.chevron {
+    font-size: 0.65rem;
+    margin-right: 8px;
+    color: var(--text-muted);
+}
+
+.folder-icon { 
+    margin-right: 8px; 
+    font-size: 1rem;
+}
+
+.file-list {
+    list-style: none;
+    padding-left: 10px;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    padding: 6px 20px;
+    font-size: 0.85rem;
+    color: #9da5b4;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    border-radius: 3px;
+    margin: 2px 10px;
+}
+
+.file-item:hover {
+    background-color: #2c313c;
+    color: #e2e4e9;
+}
+
+.file-item.active {
+    background-color: #323842;
+    color: #fff;
+}
+
+.file-icon {
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-right: 10px;
+    width: 20px;
+    text-align: center;
+}
+.md { color: #519aba; }
+.txt { color: #4caf50; }
+.csv { color: #e2c08d; }
+.json { color: #cbd5e1; }
+
+/* ==========================================
+   EDITOR PRINCIPAL E CÓDIGO
+   ========================================== */
+.main-editor {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-main);
+}
+
+/* Abas do Editor */
+.tabs-container {
+    height: 38px;
+    background-color: var(--bg-tabs);
+    display: flex;
+    border-bottom: 1px solid #21252b;
+}
+
+.tab {
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    background-color: #141416;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    border-right: 1px solid #21252b;
+    border-top: 2px solid transparent;
+}
+
+.tab.active {
+    background-color: var(--bg-main);
+    color: #d7dae0;
+    border-top-color: var(--accent);
+    font-weight: 500;
+}
+
+/* Área de Conteúdo (Linhas e Texto) */
+.content-area {
+    display: flex;
+    flex: 1;
+    overflow-y: auto;
+    font-family: var(--font-code);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    background-color: #21252b;
+}
+
+.line-numbers {
+    padding: 24px 12px;
+    text-align: right;
+    color: #4b5263;
+    user-select: none;
+    background-color: #21252b;
+    border-right: 1px solid #282c34;
+    min-width: 50px;
+    font-size: 0.9rem;
+}
+
+.post-body {
+    padding: 24px;
+    flex: 1;
+    white-space: pre-wrap;
+    background-color: #282c34;
+    color: #abb2bf;
+    overflow-x: auto;
+}
+
+.file-content {
+    display: none;
+}
+
+.file-content.active {
+    display: block;
+}
+
+.code-line {
+    min-height: 1.6em;
+    padding-left: 4px;
+}
+
+/* Highlight de Sintaxe */
+.comment { color: var(--syntax-comment); font-style: italic; }
+.process, .keyword { color: var(--syntax-keyword); }
+.metric { color: var(--syntax-string); }
+.section-title { color: var(--syntax-title); font-weight: bold; }
+.json-key { color: var(--syntax-key); }
+.number { color: var(--syntax-number); }
+
+.blog-link {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--accent);
+    transition: color 0.15s;
+}
+
+.blog-link:hover {
+    color: #74b9ff;
+    border-bottom-style: solid;
+}
+
+/* ==========================================
+   BARRA DE STATUS (Rodapé)
+   ========================================== */
+.status-bar {
+    height: 24px;
+    background-color: #21252b;
+    color: #9da5b4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 15px;
+    font-size: 0.75rem;
+    border-top: 1px solid #181a1f;
+}
+
+.status-left, .status-right {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: default;
+}
+
+.status-item:hover {
+    color: #fff;
+}

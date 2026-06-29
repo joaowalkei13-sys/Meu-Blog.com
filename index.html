@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management.exe — Tech Admin Ultimate Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variáveis de Ambiente e Temas (Design System de Alta Complexidade) */
+        :root {
+            --bg-glow: radial-gradient(circle at 50% -20%, #1e293b 0%, #0f172a 80%);
+            --bg-card: rgba(15, 23, 42, 0.85);
+            --bg-sidebar: rgba(30, 41, 59, 0.4);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(97, 175, 239, 0.4);
+            
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            
+            --syn-comment: #475569;
+            --syn-keyword: #c678dd;
+            --syn-string: #34d399;
+            --syn-title: #f43f5e;
+            --syn-key: #fbbf24;
+
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        /* Tema Alternativo: Dracula (Injetado via JS) */
+        .theme-dracula {
+            --bg-glow: radial-gradient(circle at 50% -20%, #44475a 0%, #282a36 80%);
+            --bg-card: rgba(40, 42, 54, 0.9);
+            --bg-sidebar: rgba(33, 34, 44, 0.6);
+            --accent: #bd93f9;
+            --accent-glow: rgba(189, 147, 249, 0.2);
+            --text-main: #f8f8f2;
+            --syn-keyword: #ff79c6;
+            --syn-string: #50fa7b;
+            --syn-title: #ff5555;
+            --syn-key: #ffb86c;
+            --border-active: rgba(189, 147, 249, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg-glow);
+            background-color: #0f172a;
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: background 0.3s ease;
+        }
+
+        .app-window {
+            width: 100%;
+            max-width: 1340px;
+            height: 90vh;
+            background: var(--bg-card);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .window-content { display: flex; flex: 1; overflow: hidden; }
+
+        /* Sidebar Avançada */
+        .sidebar {
+            width: 290px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        .brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-info { display: flex; align-items: center; gap: 10px; }
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent);
+        }
+        .brand-text { font-size: 0.85rem; font-weight: 700; letter-spacing: 1.5px; }
+
+        .like-btn {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: #f43f5e;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .like-btn:hover { background: #f43f5e; color: #fff; transform: scale(1.05); }
+
+        .file-tree { padding: 20px 12px; list-style: none; flex: 1; overflow-y: auto; }
+        .tree-section { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; margin: 16px 0 8px 12px; text-transform: uppercase; }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            gap: 10px;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+        }
+        .file-item:hover { background: rgba(255, 255, 255, 0.03); color: #fff; }
+        .file-item.active { background: var(--accent-glow); color: var(--accent); border-color: var(--border-active); font-weight: 600; }
+
+        /* Área de Trabalho Principal */
+        .main-editor { flex: 1; display: flex; flex-direction: column; background: transparent; }
+        .tabs-bar { height: 52px; background: rgba(0, 0, 0, 0.2); display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid var(--border-color); }
+        
+        .tab-pill {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+        }
+        .tab-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+
+        .editor-container { flex: 1; display: flex; overflow: hidden; position: relative; }
+        
+        .line-numbers {
+            padding: 24px 16px;
+            text-align: right;
+            color: rgba(255, 255, 255, 0.12);
+            user-select: none;
+            border-right: 1px solid var(--border-color);
+            min-width: 65px;
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .code-viewport { padding: 24px; flex: 1; overflow-y: auto; overflow-x: auto; position: relative; }
+        .file-content { display: none; animation: fadeIn 0.2s ease-out; font-family: var(--font-mono); font-size: 0.92rem; line-height: 1.7; }
+        .file-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Estilização de Texto e Sintaxe */
+        .comment { color: var(--syn-comment); font-style: italic; }
+        .process, .keyword { color: var(--syn-keyword); }
+        .metric { color: var(--syn-string); }
+        .section-title { color: #fff; font-weight: 600; display: block; margin: 16px 0 8px 0; font-family: var(--font-sans); border-left: 3px solid var(--accent); padding-left: 8px; }
+        .json-key { color: var(--syn-key); }
+
+        /* Bloco de Texto Editável em Tempo Real */
+        .live-editor-textarea {
+            width: 100%;
+            min-height: 300px;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            resize: none;
+            white-space: pre-wrap;
+        }
+
+        /* Emulador de Terminal Interativo (Bash) */
+        .terminal-wrapper {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            font-family: var(--font-mono);
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+        }
+        .terminal-log { flex: 1; overflow-y: auto; margin-bottom: 12px; max-height: 320px; }
+        .terminal-line { margin-bottom: 6px; color: #e2e8f0; }
+        .terminal-input-row { display: flex; align-items: center; gap: 8px; color: var(--accent); }
+        .terminal-prompt { font-weight: bold; }
+        .terminal-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--syn-string);
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+        }
+
+        /* SVG Dinâmico para Gráficos Complexos native-built */
+        .svg-chart-container {
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        /* UI Elements Adicionais */
+        .interactive-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-family: var(--font-sans); font-size: 0.88rem; }
+        .interactive-table th { background: rgba(255, 255, 255, 0.04); color: var(--accent); text-align: left; padding: 12px; border-bottom: 2px solid var(--border-color); }
+        .interactive-table td { padding: 12px; border-bottom: 1px solid var(--border-color); color: #e2e8f0; }
+        
+        .research-panel { margin: 20px 0; background: rgba(255, 255, 255, 0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); font-family: var(--font-sans); }
+        .metric-row { margin-bottom: 14px; }
+        .metric-info { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+        .bar-container { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 3px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--accent); width: 0; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .ui-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: #fff; padding: 6px 14px; border-radius: 6px; font-family: var(--font-sans); font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; }
+        .ui-btn:hover { background: var(--accent); color: #0f172a; font-weight: 600; border-color: var(--accent); }
+
+        .status-bar { height: 34px; background: rgba(15, 23, 42, 0.9); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; font-size: 0.75rem; color: var(--text-muted); }
+        .status-group { display: flex; gap: 24px; align-items: center; }
+        .status-item span { color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+    <div class="app-window" id="appWindow">
+        <div class="window-content">
+            
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="brand-info">
+                        <div class="brand-dot"></div>
+                        <div class="brand-text">MANAGEMENT.EXE</div>
+                    </div>
+                    <button class="like-btn" id="like-trigger">
+                        ❤️ <span id="like-counter">128</span>
+                    </button>
+                </div>
+                
+                <ul class="file-tree">
+                    <div class="tree-section">EXPLORADOR</div>
+                    <li class="file-item active" data-target="dashboard" data-type="Markdown">
+                        <span class="file-icon" style="color: #38bdf8;">md</span> dashboard_gerencial.md
+                    </li>
+                    <li class="file-item" data-target="metodologias" data-type="Data Insights">
+                        <span class="file-icon" style="color: #34d399;">txt</span> dados_pesquisas.txt
+                    </li>
+                    <li class="file-item" data-target="orcamento" data-type="CSV Table">
+                        <span class="file-icon" style="color: #fbbf24;">csv</span> orcamento_infra_2026.csv
+                    </li>
+                    <li class="file-item" data-target="kpis" data-type="JSON Schema">
+                        <span class="file-icon" style="color: #c678dd;">json</span> kpis_sucesso.json
+                    </li>
+                    
+                    <div class="tree-section">LABORATÓRIO AVANÇADO</div>
+                    <li class="file-item" data-target="documentacao" data-type="Live Stream PlainText">
+                        <span class="file-icon" style="color: #a855f7;">txt</span> notas_editaveis.txt
+                    </li>
+                    <li class="file-item" data-target="terminal" data-type="Interactive Bash Shell">
+                        <span class="file-icon" style="color: #e2e8f0;">sh</span> terminal_console.sh
+                    </li>
+                </ul>
+            </aside>
+
+            <main class="main-editor">
+                <div class="tabs-bar">
+                    <div class="tab-pill">
+                        <div class="tab-dot"></div>
+                        <span id="current-tab-title">dashboard_gerencial.md</span>
+                    </div>
+                </div>
+
+                <div class="editor-container">
+                    <div class="line-numbers" id="line-numbers"></div>
+                    <div class="code-viewport" id="codeViewport">
+                        
+                        <div id="dashboard" class="file-content active">
+                            <p class="comment">// Relatório de Cultura Organizacional e Eficiência Operacional</p>
+                            <p><span class="process">import</span> { Lideranca, Scrum } <span class="process">from</span> <span class="metric">'boas-praticas'</span>;</p>
+                            
+                            <span class="section-title"># 1. Alinhamento Estratégico em TI</span>
+                            <p>Administrar um time de tecnologia não é apenas monitorar o uptime dos servidores, mas garantir que o <span class="metric">ROI</span> de cada sprint esteja alinhado com as metas corporativas.</p>
+                            
+                            <span class="section-title"># 2. Visão Analítica de Performance Global (Métricas Reais de Negócio)</span>
+                            <div class="svg-chart-container">
+                                <svg viewBox="0 0 500 100" width="100%" height="100" style="stroke: var(--accent); stroke-width: 2; fill: none;">
+                                    <polyline points="0,90 50,70 100,85 150,40 200,55 250,20 300,45 350,15 400,30 500,5" style="stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: drawLine 2s forwards ease-in-out;"/>
+                                    <style>
+                                        @keyframes drawLine { to { stroke-dashoffset: 0; } }
+                                    </style>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div id="metodologias" class="file-content">
+                            <span class="section-title">== DADOS DE PESQUISA: ADOÇÃO ÁGIL DE TI (2026) ==</span>
+                            <div class="research-panel">
+                                <div class="metric-row">
+                                    <div class="metric-info"><span>SCRUM (Sprints focadas em MVP)</span><span class="metric">88%</span></div>
+                                    <div class="bar-container"><div class="bar-fill" data-width="88%"></div></div>
+                                </div>
+                                <div class="metric-row">
+                                    <div class="metric-info"><span>KANBAN (Fluxo contínuo e chamados)</span><span class="metric">65%</span></div>
+                                    <div class="bar-container"><div class="bar-fill" data-width="65%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="orcamento" class="file-content">
+                            <span class="section-title">== MATRIZ DE ORÇAMENTO DE INFRAESTRUTURA ==</span>
+                            <table class="interactive-table">
+                               <thead>
+                                   <tr><th>Ano Fiscal</th><th>Cloud AWS</th><th>Cloud Azure</th><th>On-Premise</th></tr>
+                               </thead>
+                               <tbody>
+                                   <tr><td>2024</td><td>US$ 12.000</td><td>US$ 8.500</td><td>US$ 20.000</td></tr>
+                                   <tr style="border-left: 3px solid var(--accent);"><td>2026</td><td>US$ 11.000</td><td>US$ 7.200</td><td style="color: #34d399;">US$ 5.000 (Migrado)</td></tr>
+                               </tbody>
+                            </table>
+                        </div>
+
+                        <div id="kpis" class="file-content">
+                            <p>{</p>
+                            <p>&nbsp;&nbsp;<span class="json-key">"lead_time"</span>: <span class="metric">"4.2 dias"</span>,</p>
+                            <p>&nbsp;&nbsp;<span class="json-key">"uptime_global"</span>: <span class="metric">99.98</span></p>
+                            <p>}</p>
+                        </div>
+
+                        <div id="documentacao" class="file-content">
+                            <span class="section-title">== BLOCO DE NOTAS DO ADMINISTRADOR (EDITÁVEL) ==</span>
+                            <p class="comment">// Modifique este arquivo livremente. A numeração de linhas lateral responderá ao seu input.</p>
+                            <br>
+                            <textarea class="live-editor-textarea" id="liveEditor" spellcheck="false">Este espaço simula um editor de código em tempo real.
+
+Você pode deletar este texto, digitar novas diretrizes operacionais, colar relatórios ou fazer rascunhos estratégicos.
+
+[Anotações Rápidas]
+- Alinhamento de metas da sprint na próxima segunda-feira às 09:00.
+- Migração completa de legados on-premise concluída com sucesso.
+- Revisar políticas de custo de instâncias spot AWS.</textarea>
+                        </div>
+
+                        <div id="terminal" class="file-content">
+                            <span class="section-title">== BASH CORE TERMINAL EMULATOR v1.0 ==</span>
+                            <div class="terminal-wrapper">
+                                <div class="terminal-log" id="terminalLog">
+                                    <div class="terminal-line" style="color: var(--text-muted);">Management.exe [Versão 2026.06]</div>
+                                    <div class="terminal-line" style="color: var(--syn-key);">Digite 'help' para ver os comandos avançados disponíveis.</div>
+                                    <div class="terminal-line"></div>
+                                </div>
+                                <div class="terminal-input-row">
+                                    <span class="terminal-prompt">admin@management:~$</span>
+                                    <input type="text" class="terminal-field" id="terminalInput" autofocus spellcheck="false">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <footer class="status-bar">
+            <div class="status-group">
+                <div class="status-item">🌿 branch: <span>main</span></div>
+                <div class="status-item">📡 status: <span style="color: #34d399;">Conectado</span></div>
+            </div>
+            <div class="status-group">
+                <div class="status-item">tipo: <span id="file-type-label">Markdown</span></div>
+                <div class="status-item">relógio: <span id="hora" style="color: var(--accent);">00:00:00</span></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const fileItems = document.querySelectorAll(".file-item");
+            const fileContents = document.querySelectorAll(".file-content");
+            const lineNumbersContainer = document.getElementById("line-numbers");
+            const currentTabTitle = document.getElementById("current-tab-title");
+            const fileTypeLabel = document.getElementById("file-type-label");
+            const horaElement = document.getElementById("hora");
+            const liveEditor = document.getElementById("liveEditor");
+            
+            // Terminal Elements
+            const terminalInput = document.getElementById("terminalInput");
+            const terminalLog = document.getElementById("terminalLog");
+            const appWindow = document.getElementById("appWindow");
+
+            // Gerador de Linhas Dinâmico e Reativo
+            function updateLineNumbers() {
+                const activeContent = document.querySelector(".file-content.active");
+                if (!activeContent) return;
+
+                let totalLines = 15;
+                if(activeContent.id === "documentacao") {
+                    const textLines = liveEditor.value.split('\n').length;
+                    totalLines = Math.max(textLines + 5, 15);
+                } else {
+                    const blockHeight = activeContent.offsetHeight;
+                    totalLines = Math.max(Math.ceil(blockHeight / 24) + 2, 12);
+                }
+                
+                let numbersHtml = "";
+                for (let i = 1; i <= totalLines; i++) { numbersHtml += `${i}<br>`; }
+                lineNumbersContainer.innerHTML = numbersHtml;
+            }
+
+            // Ouvinte para reatividade do Bloco de Notas
+            liveEditor.addEventListener("input", updateLineNumbers);
+
+            // Controle de animação de barras
+            function triggerBarAnimations() {
+                const activeContent = document.querySelector(".file-content.active");
+                const bars = activeContent.querySelectorAll(".bar-fill");
+                bars.forEach(bar => {
+                    bar.style.width = bar.getAttribute("data-width") || "0%";
+                });
+            }
+
+            // Evento de Alternância de Abas
+            fileItems.forEach(item => {
+                item.addEventListener("click", () => {
+                    fileItems.forEach(i => i.classList.remove("active"));
+                    fileContents.forEach(c => c.classList.remove("active"));
+
+                    item.classList.add("active");
+                    const targetId = item.getAttribute("data-target");
+                    document.getElementById(targetId).classList.add("active");
+
+                    currentTabTitle.textContent = item.textContent.replace(/(md|txt|csv|json|sh)/gi, '').trim();
+                    fileTypeLabel.textContent = item.getAttribute("data-type");
+
+                    updateLineNumbers();
+                    triggerBarAnimations();
+                    
+                    if(targetId === "terminal") {
+                        setTimeout(() => terminalInput.focus(), 50);
+                    }
+                });
+            });
+
+            // Lógica do Motor do Terminal Emulado (Shell Interpreter)
+            terminalInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    const rawCmd = terminalInput.value.trim();
+                    const cmd = rawCmd.toLowerCase();
+                    terminalInput.value = "";
+
+                    if(!rawCmd) return;
+
+                    // Cria histórico no log
+                    const userLine = document.createElement("div");
+                    userLine.className = "terminal-line";
+                    userLine.innerHTML = `<span style="color: var(--accent)">admin@management:~$</span> ${rawCmd}`;
+                    terminalLog.appendChild(userLine);
+
+                    const responseLine = document.createElement("div");
+                    responseLine.className = "terminal-line";
+
+                    // Interpretador de comandos embutido
+                    switch(cmd) {
+                        case 'help':
+                            responseLine.innerHTML = `Comandos disponíveis:<br>
+                            - <span style="color:var(--syn-key)">theme dracula</span>: Ativa o tema escuro Drácula.<br>
+                            - <span style="color:var(--syn-key)">theme default</span>: Restaura o layout padrão de fábrica.<br>
+                            - <span style="color:var(--syn-key)">clear</span>: Limpa todo o histórico do terminal.<br>
+                            - <span style="color:var(--syn-key)">status</span>: Exibe diagnósticos da infraestrutura de TI.`;
+                            break;
+                        case 'clear':
+                            terminalLog.innerHTML = "";
+                            return;
+                        case 'theme dracula':
+                            appWindow.classList.add("theme-dracula");
+                            responseLine.innerHTML = "🎨 Kernel CSS: Tema [Dracula v2.6] injetado via runtime.";
+                            responseLine.style.color = "var(--syn-string)";
+                            break;
+                        case 'theme default':
+                            appWindow.classList.remove("theme-dracula");
+                            responseLine.innerHTML = "🎨 Kernel CSS: Layout padrão restaurado.";
+                            break;
+                        case 'status':
+                            responseLine.innerHTML = "⚙️ [SYSTEM LOG]: Clusters online | Latência: 12ms | CPU: 24% | Memory load: 4.1GB/16GB";
+                            responseLine.style.color = "#34d399";
+                            break;
+                        default:
+                            responseLine.innerHTML = `❌ Comando '${rawCmd}' não foi localizado no escopo interno do shell bash do sistema.`;
+                            responseLine.style.color = "var(--syn-title)";
+                    }
+
+                    terminalLog.appendChild(responseLine);
+                    terminalLog.scrollTop = terminalLog.scrollHeight;
+                    updateLineNumbers();
+                }
+            });
+
+            // Like Trigger
+            const likeTrigger = document.getElementById("like-trigger");
+            const likeCounter = document.getElementById("like-counter");
+            let likes = localStorage.getItem("site_likes") ? parseInt(localStorage.getItem("site_likes")) : 128;
+            likeCounter.textContent = likes;
+
+            likeTrigger.addEventListener("click", () => {
+                likes++;
+                likeCounter.textContent = likes;
+                localStorage.setItem("site_likes", likes);
+                likeTrigger.style.transform = "scale(1.15)";
+                setTimeout(() => likeTrigger.style.transform = "none", 120);
+            });
+
+            // Relógio Interno
+            function updateClock() {
+                const agora = new Date();
+                horaElement.textContent = agora.toTimeString().split(' ')[0];
+            }
+
+            setInterval(updateClock, 1000);
+            updateClock();
+            updateLineNumbers();
+            setTimeout(triggerBarAnimations, 300);
+        });
+    </script>
+</body>
+</html>
